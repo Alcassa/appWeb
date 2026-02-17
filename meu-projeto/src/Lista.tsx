@@ -1,42 +1,47 @@
 import { useState } from "react"
 import { InputAdd } from "./components/InputAdd";
+import { TodoItem } from "./components/TodoItem";
+import { List } from "./components/List";
 
 export function Lista(){
-    const [list,setList]=useState([
-{id:'1', label:'fazer café',complete:false},   
-{id:'2', label:'fazer café',complete:false},   
-{id:'3', label:'fazer almoço',complete:false},    
-{id:'4', label:'fazer janta',complete:false}    
-]);
+
+        const [list,setList] =useState([
+        {id:'1',label:'fazer cafe',complete:false},
+        {id:'2',label:'fazer cafe',complete:false},
+        {id:'3',label:'fazer cafe',complete:false}
+    ])
+       const handleAdd = (value:string) => {
+        setList([
+        ...list,{id:(list.length+1).toString(),label:value,complete:false}])
+    }
+
+     const handleComplete= (id:string) => {
+        setList([...list.map(item=> ({
+            ...item,
+            complete: item.id=== id? true:item.complete
+        }))])
+    }
+     const handleRemove= (id:string) => {
+        setList([
+        ...list.filter(item => item.id !== id)])
+    }
+
+
     return(
         <div>
-           <InputAdd 
-            onAdd={(value)=>setList([
-                ...list,{id:(list.length+1).toString(),label:value,complete:false}
-            ])}
-           />
+           <InputAdd onAdd={handleAdd}/>
            
-            <ol>
+            <List>
                {list.map((listItem) => (
-                <li key={listItem.id}>
-                    {listItem.label}
+                <TodoItem 
+                id={listItem.id}
+                label={listItem.label}
+                complete={listItem.complete}
 
-                    {listItem.complete?' concluido':''}
-
-                    <button onClick={
-                        ()=>setList([
-                            ...list.map(item=>  ({
-                                ...item,
-                                complete:item.id===listItem.id?true:item.complete}))
-                                ])}>
-                        concluido
-                    </button>
-                    <button onClick={()=>setList([...list.filter(item=>item.id !==listItem.id)])}>
-                        Remover
-                    </button>
-                </li>
+                onComplete={()=>handleComplete(listItem.id)}
+                onRemove={()=>{handleRemove(listItem.id)}}/>
                ))}
-            </ol>
+            </List>
 
         </div>
     )
